@@ -2,7 +2,7 @@ import { SOURCES } from "../publication.mjs";
 import { clock, esc, fmt, fullDate, heatmap, monthColumns, monthName, pct, range, shareBar, short, stats } from "./charts.mjs";
 import { derive } from "./derive.mjs";
 
-const OVERVIEW_COLOR = "#f5b95d";
+const OVERVIEW_COLOR = "#236044";
 const TOOL_CARDS = {
   claudeCode: { id: "claude-code", stats: [["Subagents launched", "subagents"], ["File edit calls", "fileEdits"]] },
   codex: { id: "codex", stats: [["Shell calls", "shellCommands"], ["File edit calls", "fileEdits"]] },
@@ -28,32 +28,29 @@ function cardsFor(report, logos) {
   const data = derive(report);
   const { window, github, mix } = data;
   const logo = (key) => `<img class="tool-logo" alt="" src="${logos[key]}">`;
-  const source = (key, label = SOURCES[key].name) => kicker(`${logo(key)}${label}`);
-  const sources = data.available.map(([key]) => `<li>${logo(key)}${SOURCES[key].name}</li>`).join("");
-  const intro = card("start", "Your developer year", "overview", `
-    ${kicker(report.source === "fixture" ? "Demo data" : "Your last 12 months")}
-    <h1 class="cover-title">Your developer year, <em>wrapped.</em></h1>
-    ${sub(range(window))}
-    ${sources ? `<ul class="sources">${sources}</ul>` : sub("No sources could be read. The recap shows what was skipped.")}`,
-  `<div class="cover-stat"><strong>${fmt(data.activeDays)}</strong><span>days with recorded activity</span><small>out of ${fmt(data.days)} days</small></div>`, { className: "cover", seconds: 8 });
+  const source = (key) => kicker(`${logo(key)}${SOURCES[key].name}`);
+  const overview = stats([
+    ["GitHub contributions", github?.contributions],
+    ["AI prompts recorded", data.prompts],
+    ["Days with activity", data.available.length ? data.activeDays : null],
+  ]);
+  const intro = card("start", "Activity report", "overview", `
+    <div class="report-heading"><h1 class="cover-title">Activity report</h1><p class="report-period">${range(window)}</p></div>
+    ${overview || sub("No activity sources could be read.")}`,
+    github ? `<div class="figure-heading"><h2>GitHub activity</h2><p>${fmt(Object.keys(github.daily).length)} active days</p></div>
+    ${heatmap(github.daily, window)}` : "", { className: "cover wide", seconds: 10 });
   const cards = [intro];
 
   if (github) {
-    const total = github.contributions ?? 0;
-    cards.push(card("contributions", "GitHub contributions", "github", `
-      ${source("github", "GitHub contributions")}${hero(short(total), "contributions on GitHub")}
-      ${sub(`${fmt(Object.keys(github.daily).length)} active GitHub days. Every column starts on Monday.`)}`,
-    heatmap(github.daily, window), { className: "wide" }));
     cards.push(card("commits", "Commits and pull requests", "github", `
-      ${source("github", "Code shipped")}${github.commits === null ? title("GitHub activity") : hero(short(github.commits), "commit contributions")}
-      ${sub("From your GitHub profile and accessible repositories.")}`,
+      ${source("github")}${github.commits === null ? title("Commits and pull requests") : hero(short(github.commits), "commit contributions")}`,
     stats([["Pull requests", github.pullRequests], ["Code reviews", github.reviews], ["Issues", github.issues], ["Repositories listed", github.repos], ["Repositories created", github.newRepos]])));
     if (github.scannedCommits > 0 && github.uncreditedCommits !== null) {
       const credited = Math.max(0, github.scannedCommits - github.uncreditedCommits);
       const creditStats = github.aiCommits.slice(0, 6).map((entry) => [entry.name, entry.commits]);
       creditStats.push(["No recognised AI co-author trailer", github.uncreditedCommits]);
       cards.push(card("co-authors", "AI co-author trailers", "github", `
-        ${source("github", "Commit attribution")}${hero(pct(credited / github.scannedCommits), "with a recognised AI co-author trailer")}
+        ${source("github")}${hero(pct(credited / github.scannedCommits), "with a recognised AI co-author trailer")}
         ${sub(`${fmt(credited)} of ${fmt(github.scannedCommits)} scanned default-branch commits.`)}
         ${note("A commit can credit multiple tools. Missing trailers leave AI use unknown.")}
         ${github.creditsPartial ? note("The commit scan covered only the accessible history.") : ""}`, stats(creditStats)));
@@ -61,7 +58,7 @@ function cardsFor(report, logos) {
     if (github.languages.length) {
       const top = github.languages[0];
       cards.push(card("languages", "Languages", "github", `
-        ${source("github", "Languages")}${hero(pct(top.share), `estimated ${esc(top.name)} share`)}
+        ${source("github")}${hero(pct(top.share), `estimated ${esc(top.name)} share`)}
         ${sub("Current repository language bytes, weighted by your commit contributions.")}`,
       shareBar(github.languages, "Weighted language share")));
     }
@@ -72,7 +69,7 @@ function cardsFor(report, logos) {
     const options = data.clocks.map(([key, entry]) => `<option value="${key}">${SOURCES[key].name} · ${unitFor(key, entry)}</option>`).join("");
     const clocks = data.clocks.map(([key, entry], i) => `<div data-clock="${key}"${i ? " hidden" : ""}>${clock(entry, unitFor(key, entry))}</div>`).join("");
     cards.push(card("when", "When you worked", "overview", `
-      ${kicker("Working hours")}${title("When you worked")}
+      ${title("When you worked")}
       ${sub(`Your activity by hour and weekday in <strong>${esc(window.timeZone)}</strong>.`)}
       ${data.clocks.length > 1 ? `<label class="clock-select">Activity source<select>${options}</select></label>` : note(`${SOURCES[data.clocks[0][0]].name} · ${unitFor(...data.clocks[0])}`)}`, clocks));
   }
@@ -98,7 +95,7 @@ function cardsFor(report, logos) {
     const notes = mix.promptsPartial ? "Striped columns include gaps in the local records. Partial coverage makes a year-wide ranking unreliable."
       : "Bars count recorded prompts. Only full calendar months qualify for the peak.";
     cards.push(card("mix", "Prompts by month", "overview", `
-      ${kicker("AI activity")}${title("Prompts by month")}
+      ${title("Prompts by month")}
       ${strongest ? sub(`<strong>${monthName(strongest.key)}</strong> led the full months with ${fmt(mix.totals[mix.comparablePeak])} prompts.`) : ""}
       ${sub(notes)}`, monthColumns(mix), { className: "wide", seconds: 10 }));
   }
@@ -107,7 +104,7 @@ function cardsFor(report, logos) {
     const parts = data.ai.filter(([, entry]) => entry.daily[data.biggestDay] > 0).map(([key, entry]) =>
       [`${SOURCES[key].name} ${entry.prompts === null ? "sessions" : "prompts"}`, entry.daily[data.biggestDay]]);
     cards.push(card("biggest-day", "Busiest GitHub day", "github", `
-      ${source("github", "Busiest GitHub day")}${hero(short(data.mostContributions), "GitHub contributions in one day")}
+      ${source("github")}${hero(short(data.mostContributions), "contributions in one day")}
       ${sub(fullDate(data.biggestDay))}`, stats(parts)));
   }
 
@@ -123,28 +120,27 @@ function cardsFor(report, logos) {
           : "Could not read source";
     return `<li>${logo(key)}<span>${SOURCES[key].name}</span><small>${copy}</small></li>`;
   }).join("");
-  cards.push(card("recap", "The recap", "overview", `
-    ${kicker("The recap")}${title("A year in numbers")}${sub(range(window))}
-    ${summary}`, `<ul class="status" aria-label="Source coverage">${status}</ul>`, { className: "recap", seconds: 10 }));
+  cards.push(card("recap", "Totals and coverage", "overview", `
+    ${title("Totals and coverage")}${summary}`, `<ul class="status" aria-label="Source coverage">${status}</ul>`, { className: "recap", seconds: 10 }));
   return cards;
 }
 
-export function renderDocument(report, { css, script, licenses, logos }, checksum) {
+export function renderDocument(report, { css, script, licenses, logos }, checksum, { embedded = false } = {}) {
   const cards = cardsFor(report, logos);
   const slides = cards.map((item) => `<section class="card ${item.className ?? ""}" id="${item.id}" data-label="${esc(item.label)}" data-seconds="${item.seconds ?? 8}" style="--accent:${SOURCES[item.tone]?.color ?? OVERVIEW_COLOR}">
   <div class="card-inner${item.detail ? " has-detail" : ""}"><div class="copy">${item.copy}</div>${item.detail ? `<div class="detail">${item.detail}</div>` : ""}</div>
 </section>`).join("\n");
   return `<!doctype html>
-<html lang="en" data-mode="scroll"><head>
+<html lang="en" data-mode="scroll"${embedded ? " data-embedded" : ""}><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-${checksum}'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#0d1014">
+<meta name="theme-color" content="#f7f6f0">
 <title>Dev Wrapped</title>
 <style>${css}</style></head><body>
-<header class="masthead"><div class="topbar"><span class="brand"><i aria-hidden="true"></i>Dev Wrapped</span>
+<header class="masthead"><div class="topbar"><div class="report-identity">${embedded ? "" : '<span class="brand">Dev Wrapped</span>'}<span class="edition">${report.source === "fixture" ? "Sample report" : "Local report"}</span></div>
   <div class="mode" role="group" aria-label="View mode" hidden><button type="button" data-mode-button="story" aria-pressed="false">Story</button><button type="button" data-mode-button="scroll" aria-pressed="true">Scroll</button></div></div>
-  <nav class="progress" aria-label="Jump to card" hidden>${cards.map((item, n) => `<button type="button" data-jump="${n}" aria-label="${n + 1}. ${esc(item.label)}"><span></span></button>`).join("")}</nav></header>
+  <nav class="progress" aria-label="Jump to card" hidden>${cards.map((item, n) => `<button type="button" data-jump="${n}" title="${esc(item.label)}" aria-label="${n + 1}. ${esc(item.label)}"><span></span></button>`).join("")}</nav></header>
 <main class="deck" aria-label="Dev Wrapped report">${slides}</main>
 <footer class="story-controls" hidden><button type="button" data-prev aria-label="Previous card">‹</button><button type="button" data-play>Play</button>
   <span class="counter" aria-hidden="true"></span><button type="button" data-next aria-label="Next card">›</button></footer>

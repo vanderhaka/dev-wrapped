@@ -50,7 +50,7 @@ npm ci --ignore-scripts
 npm run build:web
 ```
 
-Open `dist/index.html` in a browser or serve it from a static host. Choose **Try the demo** for synthetic activity, or choose **Open report** and select a JSON export made with `node bin/dev-wrapped.mjs --json > wrapped.json`. The page rechecks the export and builds the same viewer in your browser. File contents stay on your device. The CLI is still the entry point for local log collection.
+Open `dist/index.html` in a browser or serve it from a static host. It opens on a sample report with synthetic activity. Choose **Open report** to view a JSON export made with `node bin/dev-wrapped.mjs --json > wrapped.json`. The page rechecks the export and builds the report in your browser. File contents stay on your device. Use the CLI to collect your local activity.
 
 ## Development
 
@@ -60,4 +60,4 @@ npm test
 
 The CLI collects locally in `src/collectors/`, builds the export through `src/publication.mjs`, and renders the static viewer in `src/viewer/`. The test suite uses synthetic inputs and runs offline.
 
-Code is released under the [MIT license](LICENSE). [Bricolage Grotesque](src/viewer/assets/bricolage-OFL.txt) and [Geist Mono](src/viewer/assets/geist-OFL.txt) use the SIL Open Font License. Product logos come from the [Logos collection](https://github.com/gilbarbara/logos/tree/d6960edc1b7309d392c76e40d3a320df7f9ff85c) and identify their respective products.
+Code is released under the [MIT license](LICENSE). [Geist Mono](src/viewer/assets/geist-OFL.txt) uses the SIL Open Font License. Product logos come from the [Logos collection](https://github.com/gilbarbara/logos/tree/d6960edc1b7309d392c76e40d3a320df7f9ff85c) and identify their respective products.

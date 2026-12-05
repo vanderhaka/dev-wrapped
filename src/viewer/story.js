@@ -14,6 +14,7 @@
   const announcer = document.querySelector("[data-announcer]");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let index = 0;
+  let scrollStart = 0;
   let playing = false;
   let timer;
   let startTouch;
@@ -61,15 +62,18 @@
 
   function setMode(mode, initial = false) {
     const wasStory = story();
-    if (mode === "story" && !wasStory && !initial) {
-      const edge = document.querySelector(".masthead").getBoundingClientRect().bottom;
-      let best = 0;
-      for (const [i, section] of sections.entries()) {
-        const { top, bottom } = section.getBoundingClientRect();
-        const visible = Math.min(bottom, innerHeight) - Math.max(top, edge);
-        if (visible > best) {
-          best = visible;
-          index = i;
+    if (mode === "story" && !wasStory && !initial && Math.abs(scrollY - scrollStart) > 1) {
+      index = 0;
+      if (scrollY > 1) {
+        const edge = document.querySelector(".masthead").getBoundingClientRect().bottom;
+        let best = 0;
+        for (const [i, section] of sections.entries()) {
+          const { top, bottom } = section.getBoundingClientRect();
+          const visible = Math.min(bottom, innerHeight) - Math.max(top, edge);
+          if (visible > best) {
+            best = visible;
+            index = i;
+          }
         }
       }
     }
@@ -78,7 +82,10 @@
     progress.hidden = footer.hidden = !story();
     playing = false;
     show(index, !initial);
-    if (!story()) sections[index].scrollIntoView({ block: "start" });
+    if (!story()) {
+      sections[index].scrollIntoView({ block: "start" });
+      scrollStart = scrollY;
+    }
   }
 
   function togglePlay() {
@@ -139,5 +146,5 @@
   });
 
   index = Math.max(0, hashIndex());
-  setMode("story", true);
+  setMode(root.hasAttribute("data-embedded") ? "scroll" : "story", true);
 })();

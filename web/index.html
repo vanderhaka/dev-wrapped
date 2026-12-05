@@ -3,80 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <title>Dev Wrapped</title>
   <link rel="icon" href="data:,">
   <!-- DEV_WRAPPED_STYLE -->
 </head>
 <body>
   <header class="site-header">
-    <div class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Dev Wrapped</div>
-      <button class="return-button" id="report-back" type="button" hidden>
-        <span aria-hidden="true">←</span> Back to launcher
-      </button>
-    </div>
-  </header>
-
-  <main class="launcher" id="launcher">
-    <div class="intro">
-      <h1>Your year <em>in code.</em></h1>
-      <p class="lede">See 12 months of GitHub activity and how you used your AI coding tools.</p>
-
+    <div class="site-bar">
+      <span class="brand">Dev Wrapped</span>
       <div class="actions">
-        <label class="action action-primary">
-          <span class="upload-icon" aria-hidden="true"></span>
+        <details class="guide" id="report-guide">
+          <summary>Create a report</summary>
+          <div class="guide-panel">
+            <p>Run this from the Dev Wrapped checkout.</p>
+            <pre><code>node bin/dev-wrapped.mjs --json &gt; wrapped.json</code></pre>
+            <p id="file-privacy">Open the JSON file here. It stays on your device.</p>
+            <button id="demo" type="button" hidden>Return to sample report</button>
+          </div>
+        </details>
+        <label class="open-file">
           Open report
           <input id="report-file" type="file" accept=".json,application/json" aria-describedby="file-privacy">
         </label>
-        <button class="action action-secondary" id="demo" type="button">
-          <span class="play-icon" aria-hidden="true"></span> Try the demo
-        </button>
       </div>
-      <p class="privacy" id="file-privacy">Your report stays on your device.</p>
-      <p class="report-message" id="report-message" role="status"></p>
-
-      <details class="cli">
-        <summary>Generate a report with the CLI</summary>
-        <p>Run this from the Dev Wrapped checkout, then open the generated JSON file.</p>
-        <pre><code>node bin/dev-wrapped.mjs --json &gt; wrapped.json</code></pre>
-      </details>
     </div>
-
-    <figure class="report-preview">
-      <div class="sample-deck" aria-hidden="true">
-        <div class="sample-header">
-          <span class="sample-title">A year in numbers</span>
-          <span class="sample-mode">Story</span>
-        </div>
-        <div class="sample-progress">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
-        <div class="sample-feature">
-          <div class="sample-highlight">
-            <strong>361</strong>
-            <span>Days with activity</span>
-          </div>
-          <div class="sample-calendar">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </div>
-        </div>
-        <div class="sample-metrics">
-          <div><strong>2,659</strong><span>Commit contributions</span></div>
-          <div><strong>7,062</strong><span>AI prompts recorded</span></div>
-        </div>
-      </div>
-      <figcaption>Sample report</figcaption>
-    </figure>
+  </header>
+  <p class="report-message" id="report-message" role="status"></p>
+  <main aria-label="Report">
+    <iframe id="report-viewer" sandbox="allow-scripts" title="Dev Wrapped report" referrerpolicy="no-referrer"></iframe>
+    <noscript>Enable JavaScript to view the report.</noscript>
   </main>
-
-  <iframe id="report-viewer" sandbox="allow-scripts" title="Dev Wrapped report" referrerpolicy="no-referrer" hidden></iframe>
   <!-- DEV_WRAPPED_SCRIPT -->
 </body>
 </html>

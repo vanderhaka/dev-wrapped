@@ -52,7 +52,7 @@ test("keeps commits separate and suppresses the multi-tool peak on partial logs"
   const html = await render(partial);
   assert.match(html, /Partial coverage makes a year-wide ranking unreliable/);
   assert.doesNotMatch(html, /led the full months/);
-  assert.match(html, /Feb 4, 2025/);
+  assert.match(html, /4 Feb 2025/);
 
   input.codex.coverage = window;
   input.codex.partial = false;

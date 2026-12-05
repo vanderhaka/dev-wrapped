@@ -2,26 +2,26 @@ import { renderDocument } from "../src/viewer/document.mjs";
 import { MAX_REPORT_BYTES, readReport } from "./report.mjs";
 
 export function start(fixture, assets, checksum) {
-  const launcher = document.getElementById("launcher");
   const chooseFile = document.getElementById("report-file");
   const demo = document.getElementById("demo");
+  const guide = document.getElementById("report-guide");
+  const guideSummary = guide.querySelector("summary");
   const viewer = document.getElementById("report-viewer");
   const message = document.getElementById("report-message");
-  const back = document.getElementById("report-back");
   let request = 0;
 
   function show(report) {
-    viewer.srcdoc = renderDocument(report, assets, checksum);
+    viewer.srcdoc = renderDocument(report, assets, checksum, { embedded: true });
+    viewer.title = report.source === "fixture" ? "Dev Wrapped sample report" : "Dev Wrapped local report";
     message.textContent = "";
-    launcher.hidden = true;
-    viewer.hidden = false;
-    back.hidden = false;
-    back.focus();
+    demo.hidden = report === fixture;
   }
 
   demo.addEventListener("click", () => {
     request++;
     show(fixture);
+    guide.open = false;
+    guideSummary.focus();
   });
 
   chooseFile.addEventListener("change", async () => {
@@ -29,6 +29,7 @@ export function start(fixture, assets, checksum) {
     chooseFile.value = "";
     if (!file) return;
     const current = ++request;
+    guide.open = false;
     message.textContent = "";
     try {
       if (file.size > MAX_REPORT_BYTES) throw new Error("Report exceeds the size limit.");
@@ -39,12 +40,11 @@ export function start(fixture, assets, checksum) {
     }
   });
 
-  back.addEventListener("click", () => {
-    request++;
-    viewer.hidden = true;
-    back.hidden = true;
-    launcher.hidden = false;
-    viewer.removeAttribute("srcdoc");
-    demo.focus();
+  guide.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !guide.open) return;
+    guide.open = false;
+    guideSummary.focus();
   });
+
+  show(fixture);
 }

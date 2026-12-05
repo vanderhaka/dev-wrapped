@@ -28,7 +28,7 @@ test("builds an offline single-file fixture and identifies synthetic data", asyn
   assert.match(html, /data:image\/svg\+xml;base64,/);
   assert.match(html, /data:font\/ttf;base64,/);
   assert.match(html, /connect-src 'none'/);
-  assert.match(html, /Demo data/);
+  assert.match(html, /Sample report/);
   assert.doesNotMatch(html, /<(?:link|script)\b[^>]*(?:href|src)=|<(?:img)\b[^>]*src="(?:https?:|\/)/i);
   const json = call("--fixture", "--tz", "Europe/Berlin", "--json");
   assert.equal(json.status, 0);

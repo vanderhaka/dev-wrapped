@@ -6,10 +6,10 @@ import {
 } from "./source-labels.mjs";
 
 export const SOURCES = {
-  github: { name: "GitHub", color: "#53d972" },
-  claudeCode: { name: "Claude Code", color: "#ff956f" },
-  codex: { name: "Codex", color: "#e5e8fb" },
-  antigravity: { name: "Antigravity", color: "#79aaff" },
+  github: { name: "GitHub", color: "#236044" },
+  claudeCode: { name: "Claude Code", color: "#a7402b" },
+  codex: { name: "Codex", color: "#385878" },
+  antigravity: { name: "Antigravity", color: "#584c9a" },
 };
 
 const GITHUB_COUNTS = ["contributions", "commits", "pullRequests", "reviews", "issues", "newRepos", "repos", "scannedCommits", "uncreditedCommits"];

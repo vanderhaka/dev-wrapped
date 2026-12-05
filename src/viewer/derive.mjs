@@ -1,4 +1,4 @@
-import { addDays, dayFromMs, dayMs, DAY_MS } from "../calendar.mjs";
+import { addDays, dayFromMs, dayMs } from "../calendar.mjs";
 import { sum } from "../metrics.mjs";
 import { SOURCES } from "../publication.mjs";
 
@@ -66,7 +66,6 @@ export function derive({ window, sources }) {
 
   return {
     window, github, ai, clocks, available,
-    days: Math.round((dayMs(window.to) - dayMs(window.from)) / DAY_MS) + 1,
     activeDays: active.length,
     longest,
     mostContributions,
