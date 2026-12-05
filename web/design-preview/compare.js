@@ -3,6 +3,7 @@
   const tabs = [...document.querySelectorAll("[data-design-option]")];
   const picker = document.querySelector(".comparison-select");
   const masthead = document.querySelector(".masthead");
+  const topbar = masthead.querySelector(".topbar");
   const deck = document.querySelector(".deck");
   const cards = [...deck.querySelectorAll(".card")];
   const jumpButtons = [...document.querySelectorAll(".progress button")];
@@ -13,14 +14,16 @@
     const edge = masthead.getBoundingClientRect().bottom;
     const anchor = isStory() ? null : cards.find((card) => card.getBoundingClientRect().bottom > edge + 3);
     const offset = anchor ? Math.max(0, edge - anchor.getBoundingClientRect().top) : 0;
-    const atEnd = anchor && Math.abs(scrollY + innerHeight - root.scrollHeight) <= 1;
+    const previousScroll = scrollY;
+    const atEnd = anchor && Math.abs(previousScroll + innerHeight - root.scrollHeight) <= 1;
     root.dataset.design = id;
     for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.designOption === id));
     picker.value = id;
-    const height = updateHeaderSize();
+    const height = updateScrollMargin();
     if (anchor) {
       const box = anchor.getBoundingClientRect();
       scrollTo(0, atEnd ? root.scrollHeight : scrollY + box.top - height + Math.min(offset, box.height - 4));
+      root.dispatchEvent(new CustomEvent("deck-scroll-shift", { detail: scrollY - previousScroll }));
     }
   }
 
@@ -46,11 +49,11 @@
     });
   }
 
-  function updateHeaderSize() {
-    const height = masthead.getBoundingClientRect().height;
+  function updateScrollMargin() {
+    const height = topbar.getBoundingClientRect().bottom - masthead.getBoundingClientRect().top;
     root.style.setProperty("--masthead-height", height + "px");
     return height;
   }
-  updateHeaderSize();
-  new ResizeObserver(updateHeaderSize).observe(masthead);
+  updateScrollMargin();
+  new ResizeObserver(updateScrollMargin).observe(masthead);
 })();

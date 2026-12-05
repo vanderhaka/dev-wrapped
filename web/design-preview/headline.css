@@ -43,7 +43,8 @@ html[data-design="headline"] {
   .cover .tile:last-child dt { color: var(--poster-ink); font-size: clamp(.82rem, 2vw, 1.32rem); font-weight: 700; }
   .cover .heat-pair { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
   .cover .heat-grid { max-inline-size: none; }
-  .heat-cell { border-radius: 0; background: #eae0cc; }
+  .heat-cell { border-radius: 0; }
+  .heat-cell[data-level="0"] { background: #eae0cc; }
   .heat-cell[data-level="1"] { background: #e4ca92; }
   .heat-cell[data-level="2"] { background: #c49e54; }
   .heat-cell[data-level="3"] { background: #946335; }

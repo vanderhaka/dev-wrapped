@@ -135,6 +135,7 @@
   deck.addEventListener("focusin", pause);
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
   reducedMotion.addEventListener("change", pause);
+  root.addEventListener("deck-scroll-shift", ({ detail }) => { scrollStart += detail; });
   window.addEventListener("hashchange", () => {
     const found = hashIndex();
     if (story() && found >= 0) show(found, false);
