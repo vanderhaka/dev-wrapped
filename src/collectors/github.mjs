@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import { addDays, coverageFor, createActivity, inWindow, isDay } from "../calendar.mjs";
 import { mapPool } from "../io.mjs";
 import { increment, isCount, shares } from "../metrics.mjs";
+import { AI_ALIASES, GITHUB_LANGUAGES } from "../source-labels.mjs";
 
 const run = promisify(execFile);
 const MAX_REPOS = 100;
@@ -55,26 +56,6 @@ query($repo: ID!, $author: ID!, $from: GitTimestamp!, $to: GitTimestamp!, $curso
     }
   }
 }`;
-
-const AI_ALIASES = [
-  ["Claude Code", /^(?:claude(?: code)?(?: (?:opus|sonnet|haiku)(?: [\d.]+)?)?|claude\[bot\])$/i, /^(?:noreply|claude(?:-code)?)@anthropic\.com$|^(?:\d+\+)?claude\[bot\]@users\.noreply\.github\.com$/i],
-  ["Codex", /^(?:openai )?codex(?:\[bot\])?$/i, /^(?:codex|noreply)@openai\.com$|^(?:\d+\+)?codex\[bot\]@users\.noreply\.github\.com$/i],
-  ["Cursor", /^cursor(?: agent|agent|\[bot\])?$/i, /^cursoragent@cursor\.com$|^(?:\d+\+)?cursor\[bot\]@users\.noreply\.github\.com$/i],
-  ["Copilot", /^(?:github )?copilot(?:-swe-agent)?(?:\[bot\])?$/i, /^(?:\d+\+)?copilot(?:-swe-agent)?(?:\[bot\])?@users\.noreply\.github\.com$/i],
-  ["Gemini", /^(?:google )?gemini(?: cli| code assist|-code-assist)?(?:\[bot\])?$/i, /^(?:\d+\+)?gemini-code-assist\[bot\]@users\.noreply\.github\.com$/i],
-  ["Antigravity", /^(?:google )?antigravity(?:\[bot\])?$/i, /^antigravity@google\.com$/i],
-];
-
-export const GITHUB_CO_AUTHORS = Object.freeze(AI_ALIASES.map(([name]) => name));
-export const GITHUB_LANGUAGES = Object.freeze([
-  "Assembly", "Astro", "C", "C#", "C++", "Clojure", "CSS", "Dart", "Dockerfile",
-  "Elixir", "Emacs Lisp", "Erlang", "Fortran", "GDScript", "Go", "Haskell", "HCL",
-  "HTML", "Java", "JavaScript", "Julia", "Jupyter Notebook", "Kotlin", "Lua",
-  "Makefile", "Markdown", "Nix", "Objective-C", "Objective-C++", "OCaml", "Perl",
-  "PHP", "PLpgSQL", "PowerShell", "Python", "QML", "R", "Racket", "Ruby", "Rust",
-  "Scala", "Shell", "Solidity", "SQL", "Svelte", "Swift", "Tcl", "TeX", "TypeScript",
-  "Visual Basic .NET", "Vue", "Zig", "Other languages",
-]);
 
 const PUBLIC_LANGUAGES = new Set(GITHUB_LANGUAGES);
 const HASH = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/i;

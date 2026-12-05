@@ -1,9 +1,9 @@
 import { calendarFor, inWindow, isDay } from "./calendar.mjs";
 import { isCount } from "./metrics.mjs";
-import { CLAUDE_MODELS, CLAUDE_TOOLS } from "./collectors/claude-code.mjs";
-import { CODEX_MODELS, CODEX_TOOLS } from "./collectors/codex.mjs";
-import { ANTIGRAVITY_MODELS, ANTIGRAVITY_TOOLS } from "./collectors/antigravity.mjs";
-import { GITHUB_CO_AUTHORS, GITHUB_LANGUAGES } from "./collectors/github.mjs";
+import {
+  ANTIGRAVITY_MODELS, ANTIGRAVITY_TOOLS, CLAUDE_MODELS, CLAUDE_TOOLS,
+  CODEX_MODELS, CODEX_TOOLS, GITHUB_CO_AUTHORS, GITHUB_LANGUAGES,
+} from "./source-labels.mjs";
 
 export const SOURCES = {
   github: { name: "GitHub", color: "#53d972" },

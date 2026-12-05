@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { coverageFor, createActivity, inWindow } from "../calendar.mjs";
 import { mapPool, readDir } from "../io.mjs";
 import { counts, increment, isCount, longerSession, shares } from "../metrics.mjs";
+import { ANTIGRAVITY_TOOL_NAMES as TOOL_NAMES } from "../source-labels.mjs";
 
 const run = promisify(execFile);
 const IDE_ROOTS = ["antigravity", "antigravity-ide"];
@@ -23,25 +24,6 @@ const CONVERSATION_SQL = `
   SELECT 'ready';
   SELECT 'g', hex(data) FROM gen_metadata;
 `;
-
-const TOOL_NAMES = new Map([
-  ["run_command", "Shell command"], ["command_status", "Shell command"],
-  ["send_command_input", "Shell command"], ["terminal", "Shell command"],
-  ["view_file", "File read"], ["view_file_outline", "File read"], ["view_code_item", "File read"],
-  ["list_dir", "File search"], ["find_by_name", "File search"], ["grep_search", "File search"],
-  ["write_to_file", "File edit"], ["replace_file_content", "File edit"],
-  ["multi_replace_file_content", "File edit"], ["apply_patch", "File edit"],
-  ["search_web", "Web search"], ["read_url_content", "Web search"],
-  ["browser_subagent", "Browser action"], ["open_browser_url", "Browser action"],
-  ["task_boundary", "Plan"], ["spawn_agent", "Subagent"],
-]);
-export const ANTIGRAVITY_TOOLS = Object.freeze([
-  ...new Set(TOOL_NAMES.values()), "MCP tool", "Other tools",
-]);
-export const ANTIGRAVITY_MODELS = Object.freeze([
-  "Gemini", "Gemini Flash", "Gemini Pro", "Gemini Ultra",
-  "Claude Opus", "Claude Sonnet", "Claude Haiku", "GPT", "Other models",
-]);
 
 function toolLabel(name) {
   if (name.startsWith("mcp_")) return "MCP tool";

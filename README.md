@@ -43,6 +43,15 @@ The recap shows skipped sources and partial coverage. Missing months may reflect
 
 The co-author card measures recognised `Co-authored-by` trailers among successfully scanned commits. One commit can credit several tools. A missing recognised trailer leaves AI use unknown. Restricted contributions and inaccessible or truncated history can limit the scan.
 
+## Web interface
+
+```sh
+npm ci --ignore-scripts
+npm run build:web
+```
+
+Open `dist/index.html` in a browser or serve it from a static host. Choose **Try the demo** for synthetic activity, or choose **Open report** and select a JSON export made with `node bin/dev-wrapped.mjs --json > wrapped.json`. The page rechecks the export and builds the same viewer in your browser. File contents stay on your device. The CLI is still the entry point for local log collection.
+
 ## Development
 
 ```sh

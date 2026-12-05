@@ -2,14 +2,11 @@ import { join } from "node:path";
 import { coverageFor, createActivity, inWindow, observedRange, timestamp } from "../calendar.mjs";
 import { jsonLines, mapPool, readDir } from "../io.mjs";
 import { counts, increment, isCount, longerSession, longestSession, shares, sum } from "../metrics.mjs";
+import { CLAUDE_BUILT_INS as BUILT_INS, CLAUDE_MODELS } from "../source-labels.mjs";
 
 const MESSAGE_TYPES = [Buffer.from('"user"'), Buffer.from('"assistant"')];
-const BUILT_INS = new Set(["Bash", "Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Glob", "Grep", "WebFetch", "WebSearch", "Agent", "Skill", "TodoWrite", "AskUserQuestion", "TaskCreate", "TaskUpdate"]);
 const SKIP_ENTRYPOINTS = new Set(["sdk", "sdk-ts", "sdk-py", "claude-code-action", "github-action", "automation"]);
 const INJECTED = /^(?:\[Request interrupted|<(?:local-command-(?:stdout|stderr|caveat)|task-notification|system-reminder|user-prompt-submit-hook|hook-feedback|scheduled-task|teammate-message|command-args|command-output)[>\s])/i;
-
-export const CLAUDE_MODELS = ["Claude Opus", "Claude Sonnet", "Claude Haiku", "Claude Fable", "Other models"];
-export const CLAUDE_TOOLS = [...BUILT_INS, "MCP tools", "Other tools"];
 
 function prompt(record) {
   if (record.isSidechain || record.isCompactSummary || record.isMeta || record.textNotTyped) return false;

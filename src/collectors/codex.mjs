@@ -3,17 +3,14 @@ import { join } from "node:path";
 import { addDays, coverageFor, createActivity, observedRange, timestamp } from "../calendar.mjs";
 import { jsonLines, mapPool, readDir } from "../io.mjs";
 import { counts, increment, isCount, longerSession, longestSession, shares } from "../metrics.mjs";
+import { CODEX_BUILT_INS as BUILT_INS } from "../source-labels.mjs";
 
 const ROLLOUT = /^rollout-.+\.jsonl(?:\.zst)?$/;
 const CALL_TYPES = new Set(["function_call", "custom_tool_call", "local_shell_call"]);
 const SHELL = new Set(["exec_command", "shell_command", "shell", "local_shell", "container.exec"]);
-const BUILT_INS = new Map([["apply_patch", "File edits"], ["view_image", "View images"], ["web_search", "Web search"], ["spawn_agent", "Subagents"], ["wait_agent", "Subagents"], ["update_plan", "Plan updates"]]);
 const NOT_TYPED = /^<(?:heartbeat|codex_delegation|realtime_delegation|send_user_message|subagent_notification|environment_context)(?:[\s>]|$)/i;
 const AUTOMATION = new Set(["automation", "agent_created_thread", "subagent", "guardian_review", "realtime_voice", "voice_chat", "chatgpt_handoff"]);
 const LINE_TYPES = ["session_meta", "event_msg", "turn_context", ...CALL_TYPES].map((type) => Buffer.from(`"${type}"`));
-
-export const CODEX_MODELS = ["GPT-5", "GPT-5 Codex", "GPT-6", "GPT-6 Codex", "GPT-4", "OpenAI o-series", "Other models"];
-export const CODEX_TOOLS = ["Shell commands", "MCP tools", ...new Set(BUILT_INS.values()), "Other tools"];
 
 function modelName(value) {
   if (typeof value !== "string") return "Other models";

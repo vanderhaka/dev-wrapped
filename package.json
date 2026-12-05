@@ -7,11 +7,18 @@
   "bin": {
     "dev-wrapped": "bin/dev-wrapped.mjs"
   },
-  "files": ["bin/", "src/"],
+  "files": [
+    "bin/",
+    "src/"
+  ],
   "engines": {
     "node": "^22.15.0 || >=23.8.0"
   },
   "scripts": {
+    "build:web": "node web/build.mjs",
     "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

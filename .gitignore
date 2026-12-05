@@ -1,4 +1,5 @@
 /node_modules/
+/dist/
 /dev-wrapped.html
 /wrapped.json
 /dev-wrapped.tgz
