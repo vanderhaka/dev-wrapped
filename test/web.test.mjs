@@ -1,5 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { calendarFor } from "../src/calendar.mjs";
+import { fixture } from "../src/fixture.mjs";
+import { publish } from "../src/publication.mjs";
+import { loadViewerAssets } from "../src/viewer/render.mjs";
+import { renderDesignPreview } from "../web/design-preview/render.mjs";
 import { readReport } from "../web/report.mjs";
 
 const window = { from: "2025-03-01", to: "2026-02-28", timeZone: "UTC" };
@@ -31,4 +37,19 @@ test("web import rejects malformed files, future schema versions and oversized c
   ]) {
     assert.throws(() => readReport(contents), /^Error: Invalid Dev Wrapped report\.$/);
   }
+});
+
+test("design previews share one offline demo deck and reject local reports", async () => {
+  const report = publish("fixture", window, fixture(window, calendarFor("UTC")));
+  const assets = await loadViewerAssets();
+  const html = await renderDesignPreview(report, assets);
+  assert.deepEqual([...html.matchAll(/data-design-option="([^"]+)"/g)].map((match) => match[1]),
+    ["headline", "scorecard", "calendar", "ledger", "sources"]);
+  assert.equal([...html.matchAll(/<section class="card /g)].length, 11);
+  const data = html.match(/<script type="application\/json" id="report-data">([^<]+)<\/script>/)[1];
+  assert.deepEqual(JSON.parse(data), report);
+  const script = html.match(/<script>([\s\S]+?)<\/script>/)[1];
+  const hash = createHash("sha256").update(script).digest("base64");
+  assert(html.includes(`script-src 'sha256-${hash}'; connect-src 'none'`));
+  await assert.rejects(renderDesignPreview({ ...report, source: "local" }, assets), /require sample data/);
 });

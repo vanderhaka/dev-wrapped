@@ -52,6 +52,8 @@ npm run build:web
 
 Open `dist/index.html` in a browser or serve it from a static host. It opens on a sample report with synthetic activity. Choose **Open report** to view a JSON export made with `node bin/dev-wrapped.mjs --json > wrapped.json`. The page rechecks the export and builds the report in your browser. File contents stay on your device. Use the CLI to collect your local activity.
 
+Open `dist/design-preview.html` to try five layouts for the same 11-card sample report. The picker keeps your current chapter as you switch designs in Story or Scroll.
+
 ## Development
 
 ```sh

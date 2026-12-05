@@ -1,0 +1,73 @@
+html[data-design="calendar"] {
+  --paper: #f1f3e9;
+  --ink: #1e3024;
+  --muted: #455849;
+  --quiet: #516457;
+  --line: #c4cebf;
+  --field: #e4e9dc;
+  --green: #215d3d;
+  --measure: 72rem;
+
+  .cover .card-inner.has-detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.2rem, 4vw, 2.6rem);
+  }
+
+  .cover .copy { display: contents; }
+  .report-heading { grid-row: 1; }
+  .cover .detail {
+    grid-row: 2;
+    gap: 1.1rem;
+    padding-block: clamp(.8rem, 2vw, 1.45rem);
+    border-block: 1px solid var(--line);
+  }
+
+  .cover .stats { grid-row: 3; border-top-color: var(--line); }
+  .cover .tile { padding-block: .65rem; }
+  .cover .tile dd { font-size: clamp(1.45rem, 3.5vw, 2.45rem); }
+  .figure-heading h2 { font-family: Georgia, serif; font-size: clamp(1.15rem, 2.4vw, 1.55rem); font-weight: 500; }
+  .heat-grid { max-inline-size: none; }
+  .card-title:not(.hero) { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.04em; }
+
+  .detail:has(.month-columns) {
+    padding-block: .75rem;
+    border-block: 1px solid var(--line);
+  }
+
+  .month-bars { border-bottom: 1px solid var(--green); }
+
+  @media (min-width: 49rem) {
+    .card:not(.cover, .wide) .card-inner.has-detail {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+      align-items: start;
+    }
+
+    .card:not(.cover, .wide) .detail { padding-inline-start: 1rem; border-inline-start: 1px solid var(--line); }
+  }
+
+  @media (min-width: 62rem) {
+    .heat-pair {
+      grid-template-columns: minmax(0, calc((100% + 2.35rem - 3px) / 2)) minmax(0, 1fr);
+      gap: 3px;
+    }
+
+    .heat-half .axis, .heat-half + .heat-half ol { display: none; }
+    .heat-half + .heat-half .heat-plot { grid-template-columns: minmax(0, 1fr); }
+    .calendar-months {
+      display: grid;
+      grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+      gap: 3px;
+      color: var(--quiet);
+      font: 500 .62rem/1.35 var(--mono);
+    }
+
+    .heat-half:first-child .calendar-months { padding-inline-start: 2.35rem; }
+    .calendar-months span { grid-row: 1; grid-column: var(--week) / span 3; white-space: nowrap; }
+  }
+
+  @media (max-width: 37rem) {
+    .cover .card-inner.has-detail { gap: .65rem; }
+    .cover .detail { padding-block: .46rem; }
+    .cover .tile { padding-block: .5rem; }
+  }
+}

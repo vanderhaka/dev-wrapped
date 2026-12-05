@@ -1,0 +1,53 @@
+.comparison-bar {
+  padding-inline: clamp(.8rem, 4vw, 3rem);
+  border-bottom: 1px solid #cdd1d9;
+  background: #fbfbfc;
+  color: #21262e;
+  font: 600 .81rem/1.2 system-ui, sans-serif;
+}
+
+.comparison-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .85rem;
+  min-block-size: 2.8rem;
+  max-inline-size: 66rem;
+  margin-inline: auto;
+}
+
+.comparison-label { white-space: nowrap; }
+.comparison-tabs { display: flex; align-self: stretch; gap: .2rem; }
+.comparison-tabs button {
+  min-block-size: 2.75rem;
+  padding-inline: .73rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #464e5b;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.comparison-tabs button:hover { color: #182744; background: #eff1f6; }
+.comparison-tabs button[aria-pressed="true"] { border-color: #293848; background: #e8ebf2; color: #1c2738; }
+.comparison-select { display: none; }
+
+.card { scroll-margin-top: var(--masthead-height, 6rem); }
+.source-overview, .calendar-months { display: none; }
+.tool-logo.codex-mark { filter: brightness(.23); }
+
+@media (max-width: 48rem) {
+  .comparison-tabs { display: none; }
+  .comparison-select {
+    display: block;
+    min-block-size: 2.15rem;
+    max-inline-size: 58%;
+    padding: .3rem .4rem;
+    border: 1px solid #969fac;
+    border-radius: 3px;
+    background: #fff;
+    color: #21262e;
+    font: inherit;
+  }
+}
