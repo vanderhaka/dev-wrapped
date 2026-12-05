@@ -6,6 +6,7 @@ import { calendarFor } from "../src/calendar.mjs";
 import { fixture } from "../src/fixture.mjs";
 import { publish } from "../src/publication.mjs";
 import { loadViewerAssets } from "../src/viewer/render.mjs";
+import { renderDesignPreview } from "./design-preview/render.mjs";
 
 const web = new URL("./", import.meta.url);
 const dist = new URL("../dist/", web);
@@ -48,9 +49,13 @@ async function main() {
   const output = html
     .replace("<!-- DEV_WRAPPED_STYLE -->", () => '<meta http-equiv="Content-Security-Policy" content="' + policy + '">\n<style>' + css + "</style>")
     .replace("<!-- DEV_WRAPPED_SCRIPT -->", () => "<script>" + script + "</script>");
+  const designPreview = await renderDesignPreview(report, assets);
   await mkdir(dist, { recursive: true });
-  await writeFile(new URL("index.html", dist), output);
-  console.log("Dev Wrapped web preview written.");
+  await Promise.all([
+    writeFile(new URL("index.html", dist), output),
+    writeFile(new URL("design-preview.html", dist), designPreview),
+  ]);
+  console.log("Dev Wrapped web app and design previews written.");
 }
 
 main().catch(() => {
