@@ -1,0 +1,17 @@
+{
+  "name": "dev-wrapped",
+  "version": "0.1.0",
+  "description": "An offline, local-first coding and AI Wrapped for the last 12 months",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "dev-wrapped": "bin/dev-wrapped.mjs"
+  },
+  "files": ["bin/", "src/"],
+  "engines": {
+    "node": "^22.15.0 || >=23.8.0"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
