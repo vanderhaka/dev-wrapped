@@ -154,7 +154,7 @@
   });
 
   deck.addEventListener("touchstart", (event) => {
-    if (!story() || event.touches.length !== 1 || event.target.closest("button, select, a")) return;
+    if (!story() || event.touches.length !== 1 || event.target.closest("button, input, select, a")) return;
     startTouch = event.touches[0];
   }, { passive: true });
   deck.addEventListener("touchend", (event) => {

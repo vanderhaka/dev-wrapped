@@ -123,3 +123,14 @@ test("skyline shows one column per day and keeps missing coverage distinct from 
   assert.doesNotMatch(empty, /<figure class="skyline"/);
   assert.match(empty, /No activity sources could be read/);
 });
+
+test("an empty GitHub calendar preserves AI units in the skyline and slider", async () => {
+  for (const [prompts, unit] of [[6, "prompts"], [null, "sessions"]]) {
+    const html = await render(publish("local", window, {
+      github: { status: "available", coverage: window, daily: {}, contributions: 0 },
+      codex: ai({ "2025-02-04": 6 }, { prompts }),
+    }));
+    assert(html.includes(`4 Feb 2025 · 6 ${unit}`));
+    assert(html.includes(`aria-label="Explore daily ${unit}"`));
+  }
+});

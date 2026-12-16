@@ -8,7 +8,7 @@ export function skyline({ github, ai, window }) {
     ? ["github", github]
     : ai.find(([, item]) => Object.keys(item.daily).length) ?? [];
   if (!source) return "";
-  const unit = github ? "contributions" : source.prompts === null ? "sessions" : "prompts";
+  const unit = key === "github" ? "contributions" : source.prompts === null ? "sessions" : "prompts";
   const days = weekGrid(source.daily, window).flat().filter(Boolean);
   const best = peak(days.map(({ count }) => count));
   if (best < 0) return "";
