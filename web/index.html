@@ -11,18 +11,34 @@
 <body>
   <header class="site-header">
     <div class="site-bar">
-      <span class="brand">Dev Wrapped</span>
+      <span class="brand">
+        <svg aria-hidden="true" width="32" height="24" viewBox="0 0 32 24">
+          <path d="M9 5 2 12l7 7M23 5l7 7-7 7M19 1l-6 22" fill="none" stroke="currentColor" stroke-width="3.5"/>
+        </svg>
+        Dev Wrapped
+      </span>
       <div class="actions">
         <details class="guide" id="report-guide">
-          <summary>Create a report</summary>
+          <summary aria-label="Create a report">Create<span> a report</span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+              <path d="m3 5 4 4 4-4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+            </svg>
+          </summary>
           <div class="guide-panel">
-            <p>Run this from the Dev Wrapped checkout.</p>
-            <pre><code>node bin/dev-wrapped.mjs --json &gt; wrapped.json</code></pre>
-            <p id="file-privacy">Open the JSON file here. It stays on your device.</p>
+            <strong>Create your report</strong>
+            <p>In your terminal, run this from the Dev Wrapped project folder.</p>
+            <div class="command">
+              <code id="command">node bin/dev-wrapped.mjs --json &gt; wrapped.json</code>
+              <button id="copy" type="button" aria-live="polite">Copy</button>
+            </div>
+            <p id="file-privacy">Choose <b>Open report</b> and select <b>wrapped.json</b>. Your data stays on this device.</p>
             <button id="demo" type="button" hidden>Return to sample report</button>
           </div>
         </details>
         <label class="open-file">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18">
+            <path d="M9 12V2m-4 4 4-4 4 4M2 11v4h14v-4" stroke="currentColor" stroke-width="1.7" fill="none"/>
+          </svg>
           Open report
           <input id="report-file" type="file" accept=".json,application/json" aria-describedby="file-privacy">
         </label>

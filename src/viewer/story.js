@@ -94,6 +94,45 @@
     else schedule();
   }
 
+  const begin = deck.querySelector(".begin");
+  if (begin) {
+    begin.hidden = false;
+    begin.addEventListener("click", () => {
+      if (!story()) setMode("story");
+      show(1);
+      playing = true;
+      schedule();
+      play.focus({ preventScroll: true });
+    });
+  }
+
+  const city = deck.querySelector(".skyline");
+  if (city) {
+    const slider = city.querySelector("input");
+    const blocks = city.querySelectorAll("[data-day]");
+    const readout = city.querySelector(".sky-readout");
+    const marker = city.querySelector(".locator");
+    let current = blocks[slider.value];
+    function selectDay(block) {
+      current.classList.remove("selected");
+      current = block;
+      current.classList.add("selected");
+      // A short column can be hidden behind a taller one in front.
+      marker.setAttribute("transform", `translate(${block.dataset.top})`);
+      marker.setAttribute("visibility", block.dataset.day === slider.defaultValue ? "hidden" : "visible");
+      slider.value = block.dataset.day;
+      readout.textContent = block.querySelector("title").textContent;
+      slider.setAttribute("aria-valuetext", readout.textContent);
+    }
+    selectDay(current);
+    slider.hidden = false;
+    slider.addEventListener("input", () => selectDay(blocks[slider.value]));
+    city.addEventListener("pointerover", (event) => {
+      const block = event.target.closest("[data-day]");
+      if (block && block !== current) selectDay(block);
+    });
+  }
+
   modeSwitch.hidden = false;
   previous.addEventListener("click", () => show(index - 1));
   next.addEventListener("click", () => show(index + 1));
