@@ -1,5 +1,6 @@
 import { SOURCES } from "../publication.mjs";
 import { clock, esc, fmt, fullDate, heatmap, monthColumns, monthName, pct, range, shareBar, short, stats } from "./charts.mjs";
+import { skyline } from "./skyline.mjs";
 import { derive } from "./derive.mjs";
 
 const OVERVIEW_COLOR = "#236044";
@@ -24,24 +25,29 @@ function coverageText(source) {
   return source.coverage ? `Partial logs · ${range(source.coverage)}` : "Partial logs · No dated coverage in this window";
 }
 
-function cardsFor(report, logos) {
+function cardsFor(report, logos, preview) {
   const data = derive(report);
   const { window, github, mix } = data;
   const logo = (key) => `<img class="tool-logo" alt="" src="${logos[key]}">`;
-  const source = (key) => kicker(`${logo(key)}${SOURCES[key].name}`);
+  const source = (key) => preview ? kicker(`${logo(key)}${SOURCES[key].name}`) : "";
   const overview = stats([
     ["GitHub contributions", github?.contributions],
     ["AI prompts recorded", data.prompts],
     ["Days with activity", data.available.length ? data.activeDays : null],
   ]);
+  const calendar = github ? `<div class="figure-heading"><h2>GitHub activity</h2><p>${fmt(Object.keys(github.daily).length)} active days</p></div>
+    ${heatmap(github.daily, window)}` : "";
+  const city = preview ? "" : skyline(data);
+  const cover = preview ? "Activity report" : "Your year<br>in code<span>.</span>";
   const intro = card("start", "Activity report", "overview", `
-    <div class="report-heading"><h1 class="cover-title">Activity report</h1><p class="report-period">${range(window)}</p></div>
-    ${overview || sub("No activity sources could be read.")}`,
-    github ? `<div class="figure-heading"><h2>GitHub activity</h2><p>${fmt(Object.keys(github.daily).length)} active days</p></div>
-    ${heatmap(github.daily, window)}` : "", { className: "cover wide", seconds: 10 });
+    <div class="report-heading"><h1 class="cover-title">${cover}</h1><p class="report-period">${range(window)}</p></div>
+    ${preview ? "" : '<button type="button" class="begin" hidden>Play story <span aria-hidden="true">↗</span></button>'}
+    ${city}${overview || sub("No activity sources could be read.")}`,
+    preview ? calendar : "", { className: "cover wide", seconds: 10 });
   const cards = [intro];
 
   if (github) {
+    if (!preview) cards.push(card("calendar", "GitHub activity", "github", calendar, "", { className: "wide" }));
     cards.push(card("commits", "Commits and pull requests", "github", `
       ${source("github")}${github.commits === null ? title("Commits and pull requests") : hero(short(github.commits), "commit contributions")}`,
     stats([["Pull requests", github.pullRequests], ["Code reviews", github.reviews], ["Issues", github.issues], ["Repositories listed", github.repos], ["Repositories created", github.newRepos]])));
@@ -125,17 +131,23 @@ function cardsFor(report, logos) {
   return cards;
 }
 
-export function renderDocument(report, { css, script, licenses, logos }, checksum, { embedded = false } = {}) {
-  const cards = cardsFor(report, logos);
-  const slides = cards.map((item) => `<section class="card ${item.className ?? ""}" id="${item.id}" data-label="${esc(item.label)}" data-seconds="${item.seconds ?? 8}" style="--accent:${SOURCES[item.tone]?.color ?? OVERVIEW_COLOR}">
-  <div class="card-inner${item.detail ? " has-detail" : ""}"><div class="copy">${item.copy}</div>${item.detail ? `<div class="detail">${item.detail}</div>` : ""}</div>
+export function renderDocument(report, { css, script, licenses, logos }, checksum, { embedded = false, preview = false } = {}) {
+  const cards = cardsFor(report, logos, preview);
+  const chapter = (item, index) => {
+    if (!index || preview) return "";
+    const name = SOURCES[item.tone]?.name;
+    const label = name ? `<img class="tool-logo" alt="" src="${logos[item.tone]}">${name}` : "Overview";
+    return `<p class="chapter">${String(index).padStart(2, "0")} / ${label}</p>`;
+  };
+  const slides = cards.map((item, index) => `<section class="card ${item.className ?? ""}" data-tone="${item.tone}" id="${item.id}" data-label="${esc(item.label)}" data-seconds="${item.seconds ?? 8}" style="--accent:${SOURCES[item.tone]?.color ?? OVERVIEW_COLOR}">
+  <div class="card-inner${item.detail ? " has-detail" : ""}"><div class="copy">${chapter(item, index)}${item.copy}</div>${item.detail ? `<div class="detail">${item.detail}</div>` : ""}</div>
 </section>`).join("\n");
   return `<!doctype html>
 <html lang="en" data-mode="scroll"${embedded ? " data-embedded" : ""}><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-${checksum}'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#f7f6f0">
+<meta name="theme-color" content="#f8f7f2">
 <title>Dev Wrapped</title>
 <style>${css}</style></head><body>
 <header class="masthead"><div class="topbar"><div class="report-identity">${embedded ? "" : '<span class="brand">Dev Wrapped</span>'}<span class="edition">${report.source === "fixture" ? "Sample report" : "Local report"}</span></div>

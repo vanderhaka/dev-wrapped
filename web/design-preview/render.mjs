@@ -65,7 +65,7 @@ export async function renderDesignPreview(report, assets) {
   const axes = [timeAxis(weeks.slice(0, half), half), timeAxis(weeks.slice(half), half)];
 
   let axesUsed = 0;
-  const html = renderDocument(report, { ...assets, script, css }, hash)
+  const html = renderDocument(report, { ...assets, script, css }, hash, { preview: true })
     .replace('<html lang="en" data-mode="scroll">', '<html lang="en" data-mode="scroll" data-design="headline">')
     .replace("<title>Dev Wrapped</title>", "<title>Dev Wrapped · Deck design previews</title>")
     .replace('<header class="masthead">', '<header class="masthead">' + picker)

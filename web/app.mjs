@@ -40,6 +40,33 @@ export function start(fixture, assets, checksum) {
     }
   });
 
+  const copy = document.getElementById("copy");
+  const command = document.getElementById("command");
+  let resetCopy;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      copy.textContent = "Copied";
+    } catch {
+      window.getSelection()?.selectAllChildren(command);
+      copy.textContent = "Copy manually";
+    }
+    clearTimeout(resetCopy);
+    resetCopy = setTimeout(() => { copy.textContent = "Copy"; }, 2500);
+  });
+
+  function dismissOutside(event) {
+    if (!guide.contains(event.target)) guide.open = false;
+  }
+  document.addEventListener("pointerdown", dismissOutside);
+  document.addEventListener("focusin", dismissOutside);
+  // Pointer events inside the sandboxed viewer do not bubble to this page.
+  window.addEventListener("blur", () => {
+    requestAnimationFrame(() => {
+      if (document.activeElement === viewer) guide.open = false;
+    });
+  });
+
   guide.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !guide.open) return;
     guide.open = false;

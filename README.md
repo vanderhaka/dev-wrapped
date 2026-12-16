@@ -2,6 +2,8 @@
 
 Turn your last 12 months of coding and AI activity into a local browser deck. Flip through cards in Story mode or read the whole report in Scroll mode.
 
+Each tower on the opening screen represents one day. Hover, tap or use the slider to explore the counts. The skyline starts on the busiest day and uses GitHub contributions when available. Without GitHub activity it uses the first AI source with daily records. The label below the skyline names the source.
+
 ## Quickstart
 
 Use Node.js 22.15+ or 24+. The CLI has zero npm runtime dependencies. GitHub and Antigravity have optional tool requirements below.

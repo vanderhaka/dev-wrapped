@@ -103,3 +103,34 @@ test("publishes only known numeric metrics, calendar dates and fixed labels in J
   assert.throws(() => publish("local", { ...window, timeZone: privateValues.workingDirectory }, raw), { message: "Invalid IANA time zone." });
   assert.throws(() => publish("local", { ...window, timeZone: privateValues.repository }, raw), { message: "Invalid IANA time zone." });
 });
+
+test("skyline shows one column per day and keeps missing coverage distinct from zero", async () => {
+  const dates = { from: "2025-02-01", to: "2025-02-04", timeZone: "UTC" };
+  const report = publish("local", dates, {
+    github: { status: "disabled" },
+    codex: ai({ "2025-02-02": 1, "2025-02-04": 6 }, {
+      coverage: { from: "2025-02-02", to: dates.to }, partial: true,
+    }),
+  });
+  const html = await render(report);
+  assert.equal(html.match(/data-day="/g).length, 4);
+  assert.match(html, /1 Feb 2025 · No coverage/);
+  assert.match(html, /2 Feb 2025 · 1 prompt</);
+  assert.match(html, /3 Feb 2025 · 0 prompts/);
+  assert.match(html, /data-day="3" data-level="4" class="selected"/);
+  assert.match(html, /Codex · Partial/);
+  const empty = await render(publish("local", dates, {}));
+  assert.doesNotMatch(empty, /<figure class="skyline"/);
+  assert.match(empty, /No activity sources could be read/);
+});
+
+test("an empty GitHub calendar preserves AI units in the skyline and slider", async () => {
+  for (const [prompts, unit] of [[6, "prompts"], [null, "sessions"]]) {
+    const html = await render(publish("local", window, {
+      github: { status: "available", coverage: window, daily: {}, contributions: 0 },
+      codex: ai({ "2025-02-04": 6 }, { prompts }),
+    }));
+    assert(html.includes(`4 Feb 2025 · 6 ${unit}`));
+    assert(html.includes(`aria-label="Explore daily ${unit}"`));
+  }
+});
